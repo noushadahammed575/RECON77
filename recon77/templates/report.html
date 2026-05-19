@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recon 77 Report - {{ target }}</title>
+    <style>
+        :root {
+            --bg-color: #050608;
+            --surface-color: #0e1117;
+            --primary-color: #22d3ee;
+            --text-color: #cbd5e1;
+            --accent-color: #f43f5e;
+            --warning-color: #eab308;
+            --border-color: rgba(255, 255, 255, 0.05);
+        }
+        body {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        header {
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100px;
+            height: 1px;
+            background-color: var(--primary-color);
+        }
+        h1 {
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            font-size: 2em;
+            margin: 0 0 10px 0;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            font-weight: 300;
+        }
+        h1 span {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        .meta {
+            color: #64748b;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .meta strong {
+            color: var(--primary-color);
+        }
+        .card {
+            background-color: var(--surface-color);
+            border: 1px solid var(--border-color);
+            padding: 24px;
+            margin-bottom: 24px;
+            border-radius: 8px;
+        }
+        h2 {
+            margin-top: 0;
+            color: white;
+            padding-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-bottom: 1px solid var(--border-color);
+            font-weight: normal;
+        }
+        .data-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+            font-size: 12px;
+        }
+        .label {
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .value {
+            color: white;
+            word-break: break-all;
+        }
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin: 0;
+        }
+        li {
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 15px;
+        }
+        li::before {
+            content: '>';
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+        .vuln-card {
+            border-left: 2px solid var(--accent-color);
+        }
+        .severity-High { color: var(--accent-color); }
+        .severity-Medium { color: var(--warning-color); }
+        .severity-Low { color: white; }
+        .severity-Info { color: #64748b; }
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 20px;
+            color: #64748b;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-top: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Recon <span>77</span></h1>
+            <div class="meta">Target: <strong>{{ target }}</strong> &nbsp;|&nbsp; Scan Time: {{ timestamp }} &nbsp;|&nbsp; Author: 0x1lh3m</div>
+        </header>
+
+        <div class="card">
+            <h2>Reconnaissance Data</h2>
+            <div class="data-grid">
+                <div class="label">IP Address</div>
+                <div class="value">{{ recon.ip }}</div>
+            </div>
+            <div class="data-grid">
+                <div class="label">Open Ports</div>
+                <div class="value" style="color: var(--primary-color);">
+                    {% if recon.ports %}
+                        {{ recon.ports | join(', ') }}
+                    {% else %}
+                        No open ports detected.
+                    {% endif %}
+                </div>
+            </div>
+            <div class="data-grid">
+                <div class="label">Technologies</div>
+                <div class="value">
+                    {% if recon.technologies %}
+                        <ul>
+                        {% for tech in recon.technologies %}
+                            <li>{{ tech }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <span style="color: #64748b;">None identified.</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Attack Surface Compilation (Crawler)</h2>
+            <div class="data-grid">
+                <div class="label">Forms Extracted</div>
+                <div class="value">{{ crawler.forms_found }} potential entry points</div>
+            </div>
+            <div class="data-grid">
+                <div class="label">JS Files</div>
+                <div class="value" style="color: #64748b;">
+                    <ul>
+                    {% for js in crawler.js_files[:5] %}
+                        <li>{{ js }}</li>
+                    {% endfor %}
+                    {% if crawler.js_files|length > 5 %}
+                        <li>...and {{ crawler.js_files|length - 5 }} more.</li>
+                    {% endif %}
+                    </ul>
+                </div>
+            </div>
+            <div class="data-grid">
+                <div class="label">Internal Endpoints</div>
+                <div class="value" style="color: #64748b;">
+                    <ul>
+                    {% for ep in crawler.endpoints[:5] %}
+                        <li>{{ ep }}</li>
+                    {% endfor %}
+                    {% if crawler.endpoints|length > 5 %}
+                        <li>...and {{ crawler.endpoints|length - 5 }} more.</li>
+                    {% endif %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="card vuln-card">
+            <h2>Vulnerability Scanning Results</h2>
+            {% if vulnerabilities %}
+                {% for vuln in vulnerabilities %}
+                <div style="margin-bottom: 20px; padding: 15px; background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 4px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                        <strong style="color: white; font-family: ui-sans-serif, system-ui, sans-serif; font-size: 13px;">{{ vuln.scanner }}</strong>
+                        <span class="severity-{{ vuln.severity }}">[{{ vuln.severity }}]</span>
+                    </div>
+                    <div style="color: #94a3b8; font-size: 12px;">{{ vuln.details }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="color: #64748b;">No vulnerabilities detected during automated scan phase.</div>
+            {% endif %}
+        </div>
+
+        <footer>
+            Recon 77  Automated Reconnaissance & Vulnerability Scanner  End of Transmission
+        </footer>
+    </div>
+</body>
+</html>
